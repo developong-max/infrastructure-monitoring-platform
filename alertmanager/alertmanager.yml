@@ -1,0 +1,58 @@
+# Replace every value in capitals before starting the stack.
+# Never commit the real values to a public repository.
+global:
+  smtp_smarthost: 'smtp.gmail.com:587'
+  smtp_from: 'YOUR_GMAIL_ADDRESS'
+  smtp_auth_username: 'YOUR_GMAIL_ADDRESS'
+  smtp_auth_password: 'YOUR_GMAIL_APP_PASSWORD'
+  smtp_require_tls: true
+
+route:
+  group_by: ['alertname', 'severity']
+  group_wait: 10s
+  group_interval: 5m
+  repeat_interval: 3h
+  receiver: 'default-receiver'
+
+receivers:
+  - name: 'default-receiver'
+    email_configs:
+      - to: 'ALERT_RECIPIENT_ADDRESS'
+        send_resolved: true
+        headers:
+          subject: '[{{ .Status | toUpper }}] {{ range .Alerts }}{{ .Annotations.summary }}{{ end }}'
+        html: |
+          <html>
+            <body style="font-family: Arial, sans-serif; color: #333;">
+              <h2 style="color:#D32F2F;">Alert Notification</h2>
+              {{ range .Alerts }}
+                <div style="border:1px solid #ccc; padding:10px; margin:10px 0; border-radius:6px;">
+                  <h3 style="margin:0; color:#1976D2;">{{ .Annotations.summary }}</h3>
+                  <p><b>Description:</b> {{ .Annotations.description }}</p>
+                  <p><b>Status:</b> {{ .Status }}</p>
+                  <p><b>Severity:</b> {{ .Labels.severity }}</p>
+                  <p><b>Instance:</b> {{ .Labels.instance }}</p>
+                  <p><b>Component:</b> {{ .Labels.component }}</p>
+                  <p><b>First Occurred:</b> {{ .StartsAt }} GMT</p>
+                </div>
+              {{ end }}
+              <hr/>
+              <p style="font-size:12px; color:#888;">This is an automated alert from Prometheus Alertmanager.</p>
+            </body>
+          </html>
+
+    slack_configs:
+      - api_url: 'YOUR_SLACK_WEBHOOK_URL'
+        channel: '#client_monitoring'
+        send_resolved: true
+        title: "[{{ .Status | toUpper }}] {{ range .Alerts }}{{ .Annotations.summary }}{{ end }}"
+        text: |
+          {{ range .Alerts }}
+          *Alert:* {{ .Annotations.summary }}
+          *Description:* {{ .Annotations.description }}
+          *Instance:* `{{ .Labels.instance }}`
+          *Severity:* `{{ .Labels.severity }}`
+          *Component:* `{{ .Labels.component }}`
+          *Status:* `{{ .Status }}`
+          *First Occurred:* {{ .StartsAt }}
+          {{ end }}

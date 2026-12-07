@@ -1,0 +1,99 @@
+groups:
+  - name: system-alerts
+    rules:
+      # CPU
+      - alert: HighCPUUsageWarning
+        expr: 100 - (avg by(instance) (irate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 70
+        for: 7m
+        labels:
+          component: cpu
+          severity: warning
+        annotations:
+          summary: "CPU Warning on {{ $labels.instance }}"
+          description: "CPU usage is at {{ printf \"%.0f\" $value }}% (warning threshold 70%)."
+
+      - alert: HighCPUUsageCritical
+        expr: 100 - (avg by(instance) (irate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 79
+        for: 7m
+        labels:
+          component: cpu
+          severity: critical
+        annotations:
+          summary: "CPU Critical on {{ $labels.instance }}"
+          description: "CPU usage is critically high at {{ printf \"%.0f\" $value }}% (critical threshold 79%)."
+
+      # Memory
+      - alert: HighMemoryUsageWarning
+        expr: (1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) * 100 > 70
+        for: 7m
+        labels:
+          component: memory
+          severity: warning
+        annotations:
+          summary: "Memory Warning on {{ $labels.instance }}"
+          description: "Memory usage is at {{ printf \"%.0f\" $value }}% (warning threshold 70%)."
+
+      - alert: HighMemoryUsageCritical
+        expr: (1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) * 100 > 79
+        for: 7m
+        labels:
+          component: memory
+          severity: critical
+        annotations:
+          summary: "Memory Critical on {{ $labels.instance }}"
+          description: "Memory usage is critically high at {{ printf \"%.0f\" $value }}% (critical threshold 79%)."
+
+      # Disk
+      - alert: HighDiskUsageWarning
+        expr: (1 - (node_filesystem_avail_bytes{fstype!~"tmpfs|overlay|squashfs",device!~"^/dev/loop.*"}
+              / node_filesystem_size_bytes{fstype!~"tmpfs|overlay|squashfs",device!~"^/dev/loop.*"})) * 100 > 70
+        for: 10m
+        labels:
+          component: disk
+          severity: warning
+        annotations:
+          summary: "Disk Warning on {{ $labels.instance }} ({{ $labels.mountpoint }})"
+          description: "Disk usage is at {{ printf \"%.0f\" $value }}% (warning threshold 70%)."
+
+      - alert: HighDiskUsageCritical
+        expr: (1 - (node_filesystem_avail_bytes{fstype!~"tmpfs|overlay|squashfs",device!~"^/dev/loop.*"}
+              / node_filesystem_size_bytes{fstype!~"tmpfs|overlay|squashfs",device!~"^/dev/loop.*"})) * 100 > 80
+        for: 7m
+        labels:
+          component: disk
+          severity: critical
+        annotations:
+          summary: "Disk Critical on {{ $labels.instance }} ({{ $labels.mountpoint }})"
+          description: "Disk usage is critically high at {{ printf \"%.0f\" $value }}% (critical threshold 80%)."
+
+  - name: network-alerts
+    rules:
+      # Wi-Fi, router and gateway reachability
+      - alert: WifiDown
+        expr: probe_success{job="blackbox_icmp"} == 0
+        for: 10m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Wi-Fi/Router is down"
+          description: "ICMP probe failed for {{ $labels.instance }} for at least 10 minutes."
+
+  - name: client-alerts
+    rules:
+      - alert: ClientSiteDown
+        expr: probe_success{job="blackbox_client_websites"} == 0
+        for: 20m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Client site {{ $labels.instance }} is down"
+          description: "HTTP probe failed for {{ $labels.instance }} for at least 20 minutes."
+
+      - alert: ServiceTCPProbeFailed
+        expr: probe_success{job="blackbox_client_tcp"} == 0
+        for: 10m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Service {{ $labels.instance }} TCP probe failed"
+          description: "TCP probe failed for {{ $labels.instance }} for at least 10 minutes."
