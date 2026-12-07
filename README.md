@@ -38,12 +38,21 @@ Notifications are grouped by alert name and severity, repeated every 3 hours whi
 
 ## Screenshots
 
-| | |
-| --- | --- |
-| ![Prometheus targets](docs/screenshots/prometheus-targets.png) | ![Grafana dashboard](docs/screenshots/grafana-dashboard.png) |
-| Prometheus: all targets up | Grafana: system dashboard |
-| ![Alert in Alertmanager](docs/screenshots/alertmanager-alert.png) | ![Alert notification](docs/screenshots/alert-notification.png) |
-| Alertmanager: an alert firing | The notification received |
+**Prometheus targets.** Every scrape job reports UP: the host metrics, the ping checks, the website check and the TCP check.
+
+![Prometheus targets](docs/screenshots/prometheus-targets.png)
+
+**Alert rules.** The rules are grouped by system, network and client alerts, and the page shows which ones are firing.
+
+![Prometheus alert rules](docs/screenshots/prometheus-alerts.png)
+
+**Alertmanager.** Firing alerts arrive grouped by alert name and severity, as set in the routing rules.
+
+![Alertmanager alert groups](docs/screenshots/alertmanager-alert.png)
+
+**Notification received.** Alertmanager emailed the alerts within minutes of them firing.
+
+![Alert notification on a phone](docs/screenshots/alert-notification.png)
 
 ## How to run it
 
